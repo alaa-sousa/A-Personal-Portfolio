@@ -69,7 +69,9 @@ function createCard(project) {
         card.style.background =
             `linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.8)), url(${path}) center/cover`;
     } else {
-        card.style.background = "#444";
+        const colors = ["#3498db", "#e74c3c", "#2ecc71", "#f39c12", "#9b59b6"];
+        const hash = project.project_name.charCodeAt(0) % colors.length;
+        card.style.background = `linear-gradient(135deg, ${colors[hash]} 0%, ${colors[(hash + 1) % colors.length]} 100%)`;
     }
 
     card.innerHTML = `<h4 style="margin:0;font-size:0.85rem">${project.project_name}</h4>`;
@@ -129,6 +131,10 @@ function updateSpotlight(project) {
         const path = img.replace("../", "./starter/");
         spotlight.style.backgroundImage =
             `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url(${path})`;
+    } else {
+        const colors = ["#3498db", "#e74c3c", "#2ecc71", "#f39c12", "#9b59b6"];
+        const hash = project.project_name.charCodeAt(0) % colors.length;
+        spotlight.style.backgroundImage = `linear-gradient(135deg, ${colors[hash]} 0%, ${colors[(hash + 1) % colors.length]} 100%)`;
     }
 
     titleBox.innerHTML = `
@@ -219,7 +225,17 @@ fetch("./starter/data/projectsData.json")
     .then(r => r.json())
     .then(data => {
         projectList.innerHTML = "";
-        data.forEach(p => projectList.appendChild(createCard(p)));
+        data.forEach((p, index) => {
+            const card = createCard(p);
+            projectList.appendChild(card);
+            
+            if (index === 0) {
+                card.classList.add("active");
+                card.style.filter = "grayscale(0%)";
+                card.style.opacity = "1";
+                updateSpotlight(p);
+            }
+        });
     });
 
 setLayout();
